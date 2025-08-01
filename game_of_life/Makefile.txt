@@ -1,0 +1,39 @@
+static_list:
+	gcc -c ./entering/entering.c -o ./entering/entering.o -g
+	ar r ./entering/libentering.a ./entering/entering.o
+	gcc -c ./garden/garden.c -o ./garden/garden.o -L ./entering/ -l:libentering.a -g
+	ar r ./garden/libgarden.a ./entering/entering.o ./garden/garden.o
+	gcc -c ./stack/list.c -o ./stack/list.o -L ./garden/ -l:libgarden.a -g
+	ar r ./stack/liblist.a ./stack/list.o
+	gcc main.c -o check -L ./entering/ -l:libentering.a -L ./garden/ -l:libgarden.a -L ./stack/ -l:liblist.a -lreadline -g
+
+static_vector:
+	gcc -c ./entering/entering.c -o ./entering/entering.o -g
+	ar r ./entering/libentering.a ./entering/entering.o
+	gcc -c ./garden/garden.c -o ./garden/garden.o -L ./entering/ -l:libentering.a -g
+	ar r ./garden/libgarden.a ./entering/entering.o ./garden/garden.o
+	gcc -c ./stack/vector.c -o ./stack/vector.o -L ./entering/ -l:libentering.a -L ./garden/ -l:libgarden.a -g
+	ar r ./stack/libvector.a ./stack/vector.o
+	gcc main.c -o check -L ./entering/ -l:libentering.a -L ./garden/ -l:libgarden.a -L ./stack/ -l:libvector.a -lreadline -g
+
+dynamic_list:
+	gcc -c -fPIC ./entering/entering.c -o ./entering/dyn_entering.o
+	gcc -shared -o ./entering/libdynentering.so ./entering/dyn_entering.o
+	gcc -c -fPIC ./garden/garden.c -o ./garden/dyn_garden.o -L ./entering/ -l:libdynentering.so -g
+	gcc -shared -o ./garden/libdyngarden.so ./entering/dyn_entering.o ./garden/dyn_garden.o
+	gcc -c -fPIC ./stack/list.c -o ./stack/dyn_list.o
+	gcc -shared -o ./stack/libdynlist.so ./stack/dyn_list.o
+	gcc main.c -o check -L ./entering/ -l:libdynentering.so -L ./garden/ -l:libdyngarden.so -L ./stack/ -l:libdynlist.so -lreadline -g
+
+dynamic_vector:
+	gcc -c -fPIC ./entering/entering.c -o ./entering/dyn_entering.o
+	gcc -shared -o ./entering/libdynentering.so ./entering/dyn_entering.o
+	gcc -c -fPIC ./garden/garden.c -o ./garden/dyn_garden.o -L ./entering/ -l:libdynentering.so -g
+	gcc -shared -o ./garden/libdyngarden.so ./entering/dyn_entering.o ./garden/dyn_garden.o
+	gcc -c -fPIC ./stack/vector.c -o ./stack/dyn_vector.o
+	gcc -shared -o ./stack/libdynvector.so ./stack/dyn_vector.o
+	gcc main.c -o check -L ./entering/ -l:libdynentering.so -L ./garden/ -l:libdyngarden.so -L ./stack/ -l:libdynvector.so -lreadline -g
+
+clean:
+	rm ./*/*.[oa]
+	rm ./*/*.so
